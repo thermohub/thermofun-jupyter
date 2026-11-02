@@ -22,6 +22,15 @@ The version of the library and the version of the data format are two different 
 
 The notebooks write their files to `output/`, which git ignores. The numbers shown come from `aq17-thermofun.json` of `../databases`, and the lines that say how a table was made show version 0.7.3, the number of the branch before the release.
 
+## Results that changed in the other notebooks
+
+The other notebooks of this repository were run again with this ThermoFun. Two kinds of numbers differ from the release before. Both were errors in the old results.
+
+| Where | Before | Now | Why |
+|---|---|---|---|
+| `008_chemicalfun_generate_reactions` and `08_complex_reactions`: log K of a reaction with a gas (CH4, CO, CO2) at `P = 0` | about -43300 | 39 to 116 | `P = 0` means the saturation pressure, and the old code used a pressure of 0 for the gas term. |
+| `001-how-to-calculate-properties-substance-reaction`: Cp of Ca+2 at 473 K and 2000 bar | -29.72 J/(K mol) | -30.58 J/(K mol) | A third derivative of the HGK water model was wrong. Cp now equals T dS/dT. This reaches the Cp of all solutes with this water model. |
+
 ## More
 
 The [guides of ThermoFun](https://github.com/thermohub/thermofun/blob/v2/docs/index.md) have all the settings.
