@@ -35,4 +35,6 @@ jupyter lab
 
 This repository contains examples of uses cases and functionality of ThermoFun. Additional information about the methods and data used in ThermoFun you can find [here](https://thermohub.org/thermofun/thermofun) or on the github [repository](https://github.com/thermohub/thermofun).
 
-Start with how-to-use-thermofun-examples.ipynb or look in the folder how-to-use-thermofun-examples. 
+Start with how-to-use-thermofun-examples.ipynb or look in the folder how-to-use-thermofun-examples.
+
+For the next release (ThermoFun 1.0.0), the folder [thermofun-basics](thermofun-basics/README.md) has short notebooks, one topic in each. They need ThermoFun of the branch `v2`. 
