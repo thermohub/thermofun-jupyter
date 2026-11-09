@@ -1,0 +1,135 @@
+"""Copy the tutorials of ThermoFun into this folder as notebooks.
+
+The tutorials live in the ThermoFun repository (docs/tutorials), as MyST Markdown notebooks that run at each build of
+its documentation site. This script takes them from GitHub, or from a local clone, and writes:
+
+- one .ipynb for each tutorial, without the hidden check cells of the site, with links that work from here;
+- the data files that the tutorials read (aq17-thermofun.json, minimal.yaml, mineral-methods.yaml).
+
+Do not edit the notebooks here: change the tutorial in ThermoFun, then run this script again.
+
+    python get-tutorials.py                       # from GitHub, branch v2
+    python get-tutorials.py --ref v1.0.0          # another branch or tag: take the one of your ThermoFun
+    python get-tutorials.py --from ~/git/thermofun
+    python get-tutorials.py --execute             # also run them, to keep the outputs (needs that ThermoFun)
+
+Needs jupytext (pip install jupytext); --execute also needs nbconvert and ipykernel.
+"""
+
+import argparse
+import json
+import pathlib
+import re
+import sys
+import urllib.request
+
+REPOSITORY = "thermohub/thermofun"
+FOLDER = "docs/tutorials"
+HERE = pathlib.Path(__file__).resolve().parent
+BACK = "**Back:** [all examples](../how-to-use-thermofun-examples.ipynb)."
+
+
+class GitHub:
+    def __init__(self, ref):
+        self.ref = ref
+
+    def _get(self, url):
+        request = urllib.request.Request(url, headers={"User-Agent": "thermofun-jupyter"})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return response.read()
+
+    def list(self):
+        """Name and path of each file of the folder; a link (symlink) gives the path of its target."""
+        url = "https://api.github.com/repos/%s/contents/%s?ref=%s" % (REPOSITORY, FOLDER, self.ref)
+        files = {}
+        for entry in json.loads(self._get(url)):
+            path = entry["path"]
+            if entry["type"] == "symlink":
+                target = json.loads(self._get(entry["url"]))["target"]
+                path = str(pathlib.PurePosixPath(FOLDER, target))
+                path = _normal(path)
+            if entry["type"] in ("file", "symlink"):
+                files[entry["name"]] = path
+        return files
+
+    def read(self, path):
+        return self._get("https://raw.githubusercontent.com/%s/%s/%s" % (REPOSITORY, self.ref, path))
+
+
+class Clone:
+    def __init__(self, root):
+        self.root = pathlib.Path(root).expanduser().resolve()
+
+    def list(self):
+        return {p.name: str(p.resolve().relative_to(self.root)) for p in (self.root / FOLDER).iterdir() if p.is_file()}
+
+    def read(self, path):
+        return (self.root / path).read_bytes()
+
+
+def _normal(path):
+    parts = []
+    for part in path.split("/"):
+        if part == "..":
+            parts.pop()
+        elif part not in ("", "."):
+            parts.append(part)
+    return "/".join(parts)
+
+
+def _links(text, ref):
+    """A link to another tutorial goes to its notebook here; any other relative link goes to GitHub."""
+    def replace(match):
+        target, anchor = match[1], match[2] or ""
+        if re.fullmatch(r"\d\d-[a-z0-9-]+\.md", target):
+            return "](%s%s)" % (target[:-3] + ".ipynb", anchor)
+        return "](https://github.com/%s/blob/%s/%s%s)" % (REPOSITORY, ref, _normal(FOLDER + "/" + target), anchor)
+    return re.sub(r"\]\((?!https?:|#|mailto:)([^)#\s]+)(#[^)\s]*)?\)", replace, text)
+
+
+def notebook(text, ref):
+    import jupytext
+    import nbformat
+    nb = jupytext.reads(text, fmt="myst")
+    nb.cells = [c for c in nb.cells if "remove-cell" not in c.metadata.get("tags", [])]
+    for cell in nb.cells:
+        if cell.cell_type == "markdown":
+            cell.source = _links(cell.source, ref)
+    nb.cells.append(nbformat.v4.new_markdown_cell(BACK))
+    nb.metadata.pop("jupytext", None)
+    nb.metadata["thermofun_tutorial"] = {"repository": REPOSITORY, "ref": ref, "path": FOLDER}
+    return nb
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--ref", default="v2", help="branch or tag of ThermoFun (default: v2)")
+    parser.add_argument("--from", dest="clone", help="a local clone of ThermoFun, in place of GitHub")
+    parser.add_argument("--execute", action="store_true", help="run each notebook and keep its outputs")
+    args = parser.parse_args(argv)
+
+    import jupytext
+    source = Clone(args.clone) if args.clone else GitHub(args.ref)
+    files = source.list()
+    tutorials = sorted(name for name in files if re.fullmatch(r"\d\d-[a-z0-9-]+\.md", name))
+    if not tutorials:
+        sys.exit("No tutorials in %s of %s" % (FOLDER, args.clone or args.ref))
+
+    for old in HERE.glob("[0-9][0-9]-*.ipynb"):
+        old.unlink()
+    for name, path in files.items():
+        if name.endswith((".json", ".yaml")):
+            (HERE / name).write_bytes(source.read(path))
+            print("data    ", name)
+    for name in tutorials:
+        nb = notebook(source.read(files[name]).decode("utf-8"), args.ref)
+        out = HERE / (name[:-3] + ".ipynb")
+        if args.execute:
+            from nbconvert.preprocessors import ExecutePreprocessor
+            ExecutePreprocessor(timeout=600, kernel_name="python3").preprocess(nb, {"metadata": {"path": str(HERE)}})
+        jupytext.write(nb, out, fmt="ipynb")
+        print("notebook", out.name)
+
+
+if __name__ == "__main__":
+    main()

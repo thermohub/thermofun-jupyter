@@ -4,23 +4,37 @@ Short notebooks for the next release of ThermoFun, one topic in each. They run i
 
 | Notebook | What you learn |
 |---|---|
-| [1. Load data and make an engine](01-initialize.ipynb) | Load a database in the old or the new format, look at its records, choose records by a rule, check the data, add data, make an engine. |
-| [2. Calculate properties](02-calculate.ipynb) | Calculate a substance, a reaction and water, read a result, see how it is calculated. |
-| [3. Change the models](03-change-models.ipynb) | Which models there are, change the model or a parameter of a record, implementations, options, conventions, use a model alone. |
+| [1. Your first calculation](01-first-calculation.ipynb) | Calculate a substance, a reaction and water, read a result, add an uncertainty, see how a result is calculated. |
+| [2. Load data](02-load-data.ipynb) | Load a database in the old or the new format, look at its records, choose records by a rule, write your own data, check it, add data, change a value. |
+| [3. Change the models](03-change-models.ipynb) | Which models there are, how the methods of a record combine, change the model or a parameter of a record, implementations, options, conventions, use a model alone. |
 | [4. Where the files are](04-where-the-files-are.ipynb) | Databases, the constants of the models, physical constants, your own folders, and which data a calculation used. |
 | [5. Templates](05-templates.ipynb) | Use, change and combine the templates of tables, keep a setup in a file, make your own. |
 | [6. Output tables](06-output-tables.ipynb) | Units, digits, layouts and formats, how a table was made, what happens when a value cannot be calculated. |
 | [7. Batch calculations](07-batch-calculations.ipynb) | `ThermoBatch` by hand, grids, rules, a batch from a template or a setup. |
+| [8. Fit parameters](08-fit-parameters.ipynb) | Fit a parameter of a mineral to measured heat capacities, with exact derivatives. |
+
+## Where they come from
+
+These notebooks are copies of the [tutorials of ThermoFun](https://github.com/thermohub/thermofun/tree/v2/docs/tutorials). There they run at each build of the documentation, so they always match the code. Do not edit the copies here: change the tutorial in ThermoFun, then copy again:
+
+```
+python get-tutorials.py                     # from GitHub, branch v2
+python get-tutorials.py --ref <tag>         # the tutorials of another release
+python get-tutorials.py --from <clone>      # from a local clone of ThermoFun
+python get-tutorials.py --execute           # also run them, to keep the outputs
+```
+
+The script needs `jupytext`, and `--execute` also needs `nbconvert`. It also copies the data that the notebooks read: `aq17-thermofun.json`, `minimal.yaml` and `mineral-methods.yaml`.
 
 ## What you need
 
 These notebooks need the ThermoFun of the branch [`v2`](https://github.com/thermohub/thermofun/tree/v2), which will be released as ThermoFun 1.0.0. They do not run with an earlier release, such as the one that `environment.yml` installs today.
 
-Build it as [Install from source](https://github.com/thermohub/thermofun/blob/v2/docs/how-to/install-from-source.md) says. The notebooks also use `pandas` and `matplotlib`.
+Build it as [Install from source](https://github.com/thermohub/thermofun/blob/v2/docs/how-to/install-from-source.md) says. The notebooks also use `pandas` and `matplotlib`, and the last one `scipy`.
 
-The version of the library and the version of the data format are two different numbers. The library becomes 1.0.0. The new data format is version 2, and it is the format of `my-data.yaml`. The old format still loads.
+The version of the library and the version of the data format are two different numbers. The library becomes 1.0.0. The new data format is version 2, and it is the format of `minimal.yaml`. The old format still loads.
 
-The notebooks write their files to `output/`, which git ignores. The numbers shown come from `aq17-thermofun.json` of `../databases`, and the lines that say how a table was made show version 0.7.3, the number of the branch before the release.
+The notebooks write their files to `output/`, which git ignores.
 
 ## Results that changed in the other notebooks
 

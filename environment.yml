@@ -19,3 +19,4 @@ dependencies:
     - voila
     - py4j
     - openpyxl
+    - jupytext
