@@ -44,10 +44,15 @@ class GitHub:
         files = {}
         for entry in json.loads(self._get(url)):
             path = entry["path"]
+            target = None
             if entry["type"] == "symlink":
                 target = json.loads(self._get(entry["url"]))["target"]
-                path = str(pathlib.PurePosixPath(FOLDER, target))
-                path = _normal(path)
+            elif entry["type"] == "file" and entry.get("size", 0) < 300 and not entry["name"].endswith(".md"):
+                text = self.read(path).decode("utf-8", "replace").strip()   # a link can come as a file with its target as text
+                if text.startswith("../") and "\n" not in text:
+                    target = text
+            if target:
+                path = _normal(FOLDER + "/" + target)
             if entry["type"] in ("file", "symlink"):
                 files[entry["name"]] = path
         return files
