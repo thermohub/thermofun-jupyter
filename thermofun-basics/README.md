@@ -32,6 +32,8 @@ The script needs `jupytext`, and `--execute` also needs `nbconvert`. It also cop
 
 These notebooks need the ThermoFun of the branch [`v2`](https://github.com/thermohub/thermofun/tree/v2), which will be released as ThermoFun 1.0.0. They do not run with an earlier release, such as the one that `environment.yml` installs today.
 
+**Important, binder:** the links open the notebooks on mybinder, which builds from `environment.yml` of this repository. Until that file installs ThermoFun 1.0, the notebooks open there but do not run. When ThermoFun 1.0 is released: set `thermofun >=1.0` in `environment.yml` (and `environment.devenv.yml`), merge this branch into `master`, run `python get-tutorials.py --ref <release tag> --binder-ref master --execute`, commit, then open one binder link and run the notebooks.
+
 Build it as [Install from source](https://github.com/thermohub/thermofun/blob/v2/docs/how-to/install-from-source.md) says. The notebooks also use `pandas` and `matplotlib`, and the last one `scipy`.
 
 The version of the library and the version of the data format are two different numbers. The library becomes 1.0.0. The new data format is version 2, and it is the format of `minimal.yaml`. The old format still loads.
