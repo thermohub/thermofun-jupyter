@@ -3,7 +3,8 @@
 The tutorials live in the ThermoFun repository (docs/tutorials), as MyST Markdown notebooks that run at each build of
 its documentation site. This script takes them from GitHub, or from a local clone, and writes:
 
-- one .ipynb for each tutorial, without the hidden check cells of the site, with links that work from here;
+- one .ipynb for each tutorial, without the hidden check cells of the site; a link to another notebook opens it on
+  mybinder (branch --binder-ref of thermofun-jupyter), any other link goes to the file on GitHub;
 - the data files that the tutorials read (aq17-thermofun.json, minimal.yaml, mineral-methods.yaml).
 
 Do not edit the notebooks here: change the tutorial in ThermoFun, then run this script again.
@@ -12,6 +13,9 @@ Do not edit the notebooks here: change the tutorial in ThermoFun, then run this 
     python get-tutorials.py --ref v1.0.0          # another branch or tag: take the one of your ThermoFun
     python get-tutorials.py --from ~/git/thermofun
     python get-tutorials.py --execute             # also run them, to keep the outputs (needs that ThermoFun)
+    python get-tutorials.py --binder-ref master   # the branch of thermofun-jupyter the binder links open (default: this one)
+
+The binder links of README.md (this folder) and of ../how-to-use-thermofun-examples.ipynb are set to the same branch.
 
 Needs jupytext (pip install jupytext); --execute also needs nbconvert and ipykernel.
 """
@@ -20,13 +24,32 @@ import argparse
 import json
 import pathlib
 import re
+import subprocess
 import sys
+import urllib.parse
 import urllib.request
 
 REPOSITORY = "thermohub/thermofun"
 FOLDER = "docs/tutorials"
 HERE = pathlib.Path(__file__).resolve().parent
-BACK = "**Back:** [all examples](../how-to-use-thermofun-examples.ipynb)."
+JUPYTER = "thermohub/thermofun-jupyter"
+SUBFOLDER = HERE.name                              # thermofun-basics
+INDEX = "how-to-use-thermofun-examples.ipynb"      # at the root of thermofun-jupyter
+BINDER = re.compile(r"https://mybinder\.org/v2/gh/%s/[^?\s)]+\?labpath=" % re.escape(JUPYTER))
+
+
+def binder(path, ref):
+    """The mybinder link that opens a file of thermofun-jupyter (path from its root) in JupyterLab."""
+    return "https://mybinder.org/v2/gh/%s/%s?labpath=%s" % (JUPYTER, ref, urllib.parse.quote(path, safe=""))
+
+
+def current_branch():
+    try:
+        out = subprocess.run(["git", "-C", str(HERE), "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True, check=True)
+        branch = out.stdout.strip()
+        return branch if branch and branch != "HEAD" else "master"
+    except (OSError, subprocess.CalledProcessError):
+        return "master"
 
 
 class GitHub:
@@ -82,25 +105,36 @@ def _normal(path):
     return "/".join(parts)
 
 
-def _links(text, ref):
-    """A link to another tutorial goes to its notebook here; any other relative link goes to GitHub."""
+def _links(text, ref, binder_ref):
+    """A link to another tutorial opens its notebook on mybinder (an anchor cannot pass through binder: dropped); any other
+    relative link goes to GitHub."""
     def replace(match):
         target, anchor = match[1], match[2] or ""
         if re.fullmatch(r"\d\d-[a-z0-9-]+\.md", target):
-            return "](%s%s)" % (target[:-3] + ".ipynb", anchor)
+            return "](%s)" % binder(SUBFOLDER + "/" + target[:-3] + ".ipynb", binder_ref)
         return "](https://github.com/%s/blob/%s/%s%s)" % (REPOSITORY, ref, _normal(FOLDER + "/" + target), anchor)
     return re.sub(r"\]\((?!https?:|#|mailto:)([^)#\s]+)(#[^)\s]*)?\)", replace, text)
 
 
-def notebook(text, ref):
+def set_binder_ref(path, binder_ref):
+    """The binder links of a file of thermofun-jupyter open the branch binder_ref."""
+    if path.exists():
+        text = path.read_text(encoding="utf-8")
+        new = BINDER.sub(binder("", binder_ref), text)
+        if new != text:
+            path.write_text(new, encoding="utf-8")
+            print("binder  ", path.name, "->", binder_ref)
+
+
+def notebook(text, ref, binder_ref):
     import jupytext
     import nbformat
     nb = jupytext.reads(text, fmt="myst")
     nb.cells = [c for c in nb.cells if "remove-cell" not in c.metadata.get("tags", [])]
     for cell in nb.cells:
         if cell.cell_type == "markdown":
-            cell.source = _links(cell.source, ref)
-    nb.cells.append(nbformat.v4.new_markdown_cell(BACK))
+            cell.source = _links(cell.source, ref, binder_ref)
+    nb.cells.append(nbformat.v4.new_markdown_cell("**Back:** [all examples](%s)." % binder(INDEX, binder_ref)))
     nb.metadata.pop("jupytext", None)
     nb.metadata["thermofun_tutorial"] = {"repository": REPOSITORY, "ref": ref, "path": FOLDER}
     return nb
@@ -111,7 +145,9 @@ def main(argv=None):
     parser.add_argument("--ref", default="v2", help="branch or tag of ThermoFun (default: v2)")
     parser.add_argument("--from", dest="clone", help="a local clone of ThermoFun, in place of GitHub")
     parser.add_argument("--execute", action="store_true", help="run each notebook and keep its outputs")
+    parser.add_argument("--binder-ref", help="the branch of thermofun-jupyter that the binder links open (default: the branch of this checkout)")
     args = parser.parse_args(argv)
+    binder_ref = args.binder_ref or current_branch()
 
     import jupytext
     source = Clone(args.clone) if args.clone else GitHub(args.ref)
@@ -127,13 +163,15 @@ def main(argv=None):
             (HERE / name).write_bytes(source.read(path))
             print("data    ", name)
     for name in tutorials:
-        nb = notebook(source.read(files[name]).decode("utf-8"), args.ref)
+        nb = notebook(source.read(files[name]).decode("utf-8"), args.ref, binder_ref)
         out = HERE / (name[:-3] + ".ipynb")
         if args.execute:
             from nbconvert.preprocessors import ExecutePreprocessor
             ExecutePreprocessor(timeout=600, kernel_name="python3").preprocess(nb, {"metadata": {"path": str(HERE)}})
         jupytext.write(nb, out, fmt="ipynb")
         print("notebook", out.name)
+    set_binder_ref(HERE / "README.md", binder_ref)
+    set_binder_ref(HERE.parent / INDEX, binder_ref)
 
 
 if __name__ == "__main__":
