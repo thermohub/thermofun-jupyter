@@ -9,7 +9,7 @@ its documentation site. This script takes them from GitHub, or from a local clon
 
 Do not edit the notebooks here: change the tutorial in ThermoFun, then run this script again.
 
-    python get-tutorials.py                       # from GitHub, branch v2
+    python get-tutorials.py                       # from GitHub, branch master
     python get-tutorials.py --ref v1.0.0          # another branch or tag: take the one of your ThermoFun
     python get-tutorials.py --from ~/git/thermofun
     python get-tutorials.py --execute             # also run them, to keep the outputs (needs that ThermoFun)
@@ -133,7 +133,7 @@ def notebook(text, ref, binder_ref):
     nb.cells = [c for c in nb.cells if "remove-cell" not in c.metadata.get("tags", [])]
     for cell in nb.cells:
         if cell.cell_type == "markdown":
-            cell.source = _links(cell.source, ref, binder_ref)
+            cell.source = BINDER.sub(binder("", binder_ref), _links(cell.source, ref, binder_ref))   # also the binder link of the header
     nb.cells.append(nbformat.v4.new_markdown_cell("**Back:** [all examples](%s)." % binder(INDEX, binder_ref)))
     nb.metadata.pop("jupytext", None)
     nb.metadata["thermofun_tutorial"] = {"repository": REPOSITORY, "ref": ref, "path": FOLDER}
@@ -142,7 +142,7 @@ def notebook(text, ref, binder_ref):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--ref", default="v2", help="branch or tag of ThermoFun (default: v2)")
+    parser.add_argument("--ref", default="master", help="branch or tag of ThermoFun (default: master)")
     parser.add_argument("--from", dest="clone", help="a local clone of ThermoFun, in place of GitHub")
     parser.add_argument("--execute", action="store_true", help="run each notebook and keep its outputs")
     parser.add_argument("--binder-ref", help="the branch of thermofun-jupyter that the binder links open (default: the branch of this checkout)")

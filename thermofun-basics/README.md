@@ -19,7 +19,7 @@ Each link opens the notebook on [mybinder](https://mybinder.org).
 These notebooks are copies of the [tutorials of ThermoFun](https://github.com/thermohub/thermofun/tree/v2/docs/tutorials). There they run at each build of the documentation, so they always match the code. Do not edit the copies here: change the tutorial in ThermoFun, then copy again:
 
 ```
-python get-tutorials.py                     # from GitHub, branch v2
+python get-tutorials.py                     # from GitHub, branch master
 python get-tutorials.py --ref <tag>         # the tutorials of another release
 python get-tutorials.py --from <clone>      # from a local clone of ThermoFun
 python get-tutorials.py --execute           # also run them, to keep the outputs

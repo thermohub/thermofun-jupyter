@@ -7,7 +7,7 @@ dependencies:
   - pip
   - chemicalfun
   - xgems
-  - thermofun>=0.5.1
+  - thermofun>=2.0
   - thermohubclient
   - pandas
   - chaospy
