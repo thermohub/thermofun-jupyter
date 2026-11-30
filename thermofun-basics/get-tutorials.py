@@ -10,7 +10,7 @@ its documentation site. This script takes them from GitHub, or from a local clon
 Do not edit the notebooks here: change the tutorial in ThermoFun, then run this script again.
 
     python get-tutorials.py                       # from GitHub, branch master
-    python get-tutorials.py --ref v1.0.0          # another branch or tag: take the one of your ThermoFun
+    python get-tutorials.py --ref v2.0.0          # another branch or tag: take the one of your ThermoFun
     python get-tutorials.py --from ~/git/thermofun
     python get-tutorials.py --execute             # also run them, to keep the outputs (needs that ThermoFun)
     python get-tutorials.py --binder-ref master   # the branch of thermofun-jupyter the binder links open (default: this one)

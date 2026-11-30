@@ -23,7 +23,7 @@ conda activate thermofun-jupyter
 conda install conda-forge::jupyterlab
 ``` 
 
-First command will create the `thermofun-jupyter` conda environment congaing all the necessary libraries to run thermofun and associated codes, thermohubclient, chemicalfun, xgems, etc. The second command will activate the environment and your terminal line should show `(thermofun-jupyter)`. The third command installs jupyter lab in this environment.
+First command will create the `thermofun-jupyter` conda environment containing all the necessary libraries to run thermofun and associated codes, thermohubclient, chemicalfun, etc. `xgems` is not part of it, because its releases need ThermoFun older than 1: the notebooks that use it (`applications/discretize_cashplus.ipynb`) need an environment of their own. The second command will activate the environment and your terminal line should show `(thermofun-jupyter)`. The third command installs jupyter lab in this environment.
 
 To start jupyter lab finally execute:
 
@@ -37,4 +37,4 @@ This repository contains examples of uses cases and functionality of ThermoFun. 
 
 Start with how-to-use-thermofun-examples.ipynb or look in the folder how-to-use-thermofun-examples.
 
-For the next release (ThermoFun 1.0.0), the folder [thermofun-basics](thermofun-basics/README.md) has short notebooks, one topic in each. They need ThermoFun of the branch `v2`. 
+The folder [thermofun-basics](thermofun-basics/README.md) has short notebooks, one topic in each. They need ThermoFun 2.0 or later. 
