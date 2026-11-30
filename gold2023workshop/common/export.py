@@ -170,6 +170,12 @@ def func(x, a1, a2, a3, a4, a5, a6):
 def to_phreeqc(filename, engine, substances, reactions, reactions_dic, analytical=True):
     string_ = f''
     R_= 8.3144621
+    # each reaction belongs to the substance that it forms, not to the substance at the same position in the list
+    by_symbol = {s.symbol(): s for s in substances}
+    formed = [[key for key in dic if key in by_symbol] for dic in reactions_dic]
+    if len(reactions) != len(reactions_dic) or any(len(keys) != 1 for keys in formed) \
+            or sorted(keys[0] for keys in formed) != sorted(by_symbol):
+        raise ValueError(f'need one reaction for each substance; the reactions form {formed}, the substances are {list(by_symbol)}')
     for i, r in enumerate(reactions):
         props = engine.thermoPropertiesReaction(298.15, 0, r)
         logkr = props.log_equilibrium_constant.val
@@ -197,7 +203,7 @@ def to_phreeqc(filename, engine, substances, reactions, reactions_dic, analytica
             A5 = popt[4]
             A6 = popt[5]
         
-        string_ = string_+reaction_to_phreeqc(substances[i], reactions_dic[i],{'A1':A1, 'A2':A2, 'A3':A3, 'A4':A4, 'A5':A5,'A6':A6, 'logK':logkr})
+        string_ = string_+reaction_to_phreeqc(by_symbol[formed[i][0]], reactions_dic[i],{'A1':A1, 'A2':A2, 'A3':A3, 'A4':A4, 'A5':A5,'A6':A6, 'logK':logkr})
     #open text file
     text_file = open(filename, "w")
  
