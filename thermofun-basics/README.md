@@ -16,7 +16,7 @@ Each link opens the notebook. To run them in your browser with nothing to instal
 
 ## Where they come from
 
-These notebooks are copies of the [tutorials of ThermoFun](https://github.com/thermohub/thermofun/tree/master/docs/tutorials). There they run at each build of the documentation, so they always match the code. Do not edit the copies here: change the tutorial in ThermoFun, then copy again:
+These notebooks are copies of the [tutorials of ThermoFun](https://github.com/thermohub/thermofun/tree/v2.0.0/docs/tutorials), taken from the tag `v2.0.0`. There they run at each build of the documentation, so they always match the code. Do not edit the copies here: change the tutorial in ThermoFun, then copy again:
 
 ```
 python get-tutorials.py                     # from GitHub, branch master
@@ -37,7 +37,7 @@ The notebooks write their files to `output/`, which git ignores.
 
 ## Results that changed in the other notebooks
 
-The other notebooks of this repository were run again with this ThermoFun. Two kinds of numbers differ from the release before. Both were errors in the old results.
+The other notebooks of this repository were run again with ThermoFun 2. First: volumes are now in m3/mol (before J/bar), and `P = 0` and the G of a gas have a new meaning, as [Migrate from the old API](https://thermohub.github.io/thermofun/how-to/migrate-from-the-old-api.html) says. Besides this, two kinds of numbers differ from the release before; both were errors in the old results.
 
 | Where | Before | Now | Why |
 |---|---|---|---|

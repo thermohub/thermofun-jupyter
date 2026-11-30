@@ -93,20 +93,19 @@ def reaction_to_chess(substance, reaction, Ts, logKs, datasource):
         
         coeff_h2o = coeff_h2o-2*coeff_siO2
 
-        string_composition = f""
-        last_key = list(reaction)[-2]
+        parts = []
         for x, y in reaction.items():
-            if x!=substance.symbol():
-                if x == 'H2O@':
-                    y=coeff_h2o
-                if x == 'SiO2@':
-                    x='H4SiO4'
+            # the substance itself is not part of its composition; the reaction names it by symbol, or by formula where the
+            # symbols of the substances were changed afterwards
+            if x in (substance.symbol(), substance.formula()):
+                continue
+            if x == 'H2O@':
+                y=coeff_h2o
+            if x == 'SiO2@':
+                x='H4SiO4'
+            parts.append(f" {round(y, 4)} {_chess_aq_formulas(x)}")
+        string_composition = ",".join(parts)
 
-                if x == last_key:
-                    string_composition = string_composition + f" {round(y, 4)} {_chess_aq_formulas(x)}"
-                else:
-                    string_composition = string_composition + f" {round(y, 4)} {_chess_aq_formulas(x)},"
-    
         return (f"  {substance.symbol()} {{\n"
                          f"    vol.weight = {100*substance.molarMass()/(substance.thermoReferenceProperties().volume.val):.2f} kg/m3\n"
                          f"    composition ={string_composition}\n"
