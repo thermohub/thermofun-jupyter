@@ -2,20 +2,26 @@ name: thermofun-jupyter
 channels:
   - conda-forge
 dependencies:
-  - python=3.10
+  # ThermoFun 2 has packages for Python 3.11 and later.
+  - python=3.12
   - numpy
+  - scipy
   - pip
   - chemicalfun
-  - xgems
-  - thermofun>=0.5.1
+  - thermofun>=2.0
   - thermohubclient
   - pandas
+  - matplotlib
+  - ipywidgets
+  - requests
   - chaospy
   - plotly
   - jmespath
+  - jupyter
+  # xgems is not here: it was not made for ThermoFun 2. Its notebook has applications/environment-xgems.yml.
   - pip:
-    - matplotlib
     - IPython
     - voila
     - py4j
     - openpyxl
+    - jupytext

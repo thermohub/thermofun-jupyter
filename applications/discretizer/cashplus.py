@@ -150,7 +150,7 @@ def make_fun_cash_phase(cash_phase, j):
     
     j['TPMethods'][0]['m_heat_capacity_ft_coeffs']['values'][0]=cash_phase['Cp']
     
-    j['mass_per_mole']=cash_phase['Mmas']
+    j['mass_per_mole']={'values': [cash_phase['Mmas']], 'units': ['g/mol']}
     j['sm_gibbs_energy']['values'][0]=cash_phase['G']
     j['sm_enthalpy']['values'][0]=cash_phase['H']
     j['sm_entropy_abs']['values'][0]=cash_phase['S']
@@ -205,7 +205,7 @@ def make_fun_cash_phase(cash_phase, j):
     
     j['TPMethods'][0]['m_heat_capacity_ft_coeffs']['values'][0]=cash_phase['Cp']
     
-    j['mass_per_mole']=cash_phase['Mmas']
+    j['mass_per_mole']={'values': [cash_phase['Mmas']], 'units': ['g/mol']}
     j['sm_gibbs_energy']['values'][0]=cash_phase['G']
     j['sm_enthalpy']['values'][0]=cash_phase['H']
     j['sm_entropy_abs']['values'][0]=cash_phase['S']
