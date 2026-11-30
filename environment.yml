@@ -18,7 +18,7 @@ dependencies:
   - plotly
   - jmespath
   - jupyter
-  # xgems is not here: its releases need thermofun <1.
+  # xgems is not here: it was not made for ThermoFun 2 (xgems 2.2.2 needs thermofun <1; older builds do not say so).
   - pip:
     - IPython
     - voila
