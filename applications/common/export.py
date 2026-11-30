@@ -16,6 +16,7 @@
 # along with thermoexport.  If not, see <http://www.gnu.org/licenses/>.
 
 import re
+import thermofun as fun
 import traceback
 import numpy as np
 
@@ -121,64 +122,62 @@ def reaction_to_chess(substance, reaction, Ts, logKs, datasource):
         traceback.print_exc()
 
 def to_phreeqc_formula(formula):
+    """A formula or species name as PHREEQC reads it."""
     if formula == 'H2O@':
         return 'H2O'
-    result = formula.find('@')
-    if result!=-1:
-        return formula.replace("@", "")
-    return formula
+    formula = re.sub(r"\|-?\d+\|", "", formula)              # valence marks, as in Fe|3|
+    return formula.replace("[", "(").replace("]", ")").replace("@", "")   # PHREEQC keeps [ ] for isotope names
 
-def to_reactant(y, x, first=False):
-    y = 0-y
-    if y > 0.0:
-        if first:
-            return f' {round(y, 4)}{to_phreeqc_formula(x)}'
-        else:
-            return f' +{round(y, 4)}{to_phreeqc_formula(x)}'
-    else:
-        return f' {round(y, 4)}{to_phreeqc_formula(x)}'
+def phreeqc_reaction_equation(substance, key, reaction):
+    """The PHASES equation of PHREEQC is the dissolution of the phase: formula = species.
 
-def phreeqc_reaction_equation(formula, reaction_dic):
-    reaction_keys = list(reaction_dic.keys())
-    equation = f''+ formula + ' ='
-    
-    # fix hydrated Si
-    coeff_h2o=0
-    coeff_siO2=0
-    for x, y in reaction_dic.items():
-        if x == 'H2O@':
-            coeff_h2o=y
-        if x == 'SiO2@':
-            coeff_siO2=y
-        
-    coeff_h2o = coeff_h2o-2*coeff_siO2
-    
-    for x, y in reaction_dic.items():
-        if x == 'H2O@':
-            y=coeff_h2o
-        if x == 'SiO2@':
-            x='Si(OH)4'
-        if x == reaction_keys[0]:
-            equation = equation + to_reactant(y,x, True)
-        else:
-            if x != reaction_keys[-1]:
-                equation = equation + to_reactant(y,x, False)
-    
+    reaction is the formation reaction {species: coefficient}, where key is the substance, with coefficient 1, so the
+    coefficients of the other species change sign.
+    """
+    if abs(reaction[key] - 1.0) > 1e-12:
+        raise ValueError(f'the coefficient of {key} in its formation reaction must be 1: {reaction}')
+    species = {name: -coeff for name, coeff in reaction.items() if name != key}
+    # SiO2@ is written as Si(OH)4, which takes two more H2O
+    if 'SiO2@' in species:
+        silica = species.pop('SiO2@')
+        species['Si(OH)4'] = silica
+        species['H2O@'] = species.get('H2O@', 0.0) - 2*silica
+
+    equation = f'{to_phreeqc_formula(substance.formula())} ='
+    first = True
+    for name, coeff in sorted(species.items(), key=lambda item: item[1] < 0):  # positive terms first
+        value = round(abs(coeff), 4)
+        if value == 0:
+            continue
+        sign = '-' if coeff < 0 else ('' if first else '+')
+        number = '' if value == 1 else f'{value:g}'
+        equation += f' {sign} {number}{to_phreeqc_formula(name)}' if sign else f' {number}{to_phreeqc_formula(name)}'
+        first = False
     return equation
 
-def reaction_to_phreeqc(substance, reaction, props):
-    
-    reaction_eq = phreeqc_reaction_equation(substance.formula(), reaction)
-    
+def reaction_to_phreeqc(engine, substance, key, reaction, props):
+    # molar volume of the phase at 25 degC and 1 bar in cm3/mol, as PHREEQC reads it: ThermoFun 2 gives m3/mol, 0.x J/bar
+    to_cm3 = 1e6 if getattr(fun, 'volume_unit', None) == 'm3/mol' else 10.0
+    volume = engine.thermoPropertiesSubstance(298.15, 1e5, key).volume.val*to_cm3
+    analytic = ' '.join(f'{value:.10e}' for value in props['A'])
     return (f"{substance.symbol()}\n"
-                         f"\t{reaction_eq}\n"
-                         f"\t-Vm {substance.thermoReferenceProperties().volume.val*10:.2f}\n"
-                         f"\t-analytical_expression {props['A0']:.6f} {0.0} {props['A2']:.6f} {props['A3']:.6f} {0.0} {0.0} {0.0}\n"
-                         f"\t-log_K {0-props['logK']:.4f}\n"
-                         f"\n")
+            f"\t{phreeqc_reaction_equation(substance, key, reaction)}\n"
+            f"\t-Vm {volume:.2f}\n"
+            f"\t-analytical_expression {analytic}\n"
+            f"\t-log_k {props['logK']:.4f}\n"
+            f"\n")
 
 def to_phreeqc(filename, engine, substances, reactions, reactions_dic, datasource):
-    string_ = f''
+    """Write a PHASES block for the substances, from their formation reactions (three-term log K)."""
+    # each reaction belongs to the substance that it forms, not to the substance at the same position in the list; the
+    # reaction names its species by symbol, or by formula where the symbols of the substances were changed afterwards
+    by_name = {name: s for s in substances for name in (s.formula(), s.symbol())}
+    formed = [[key for key in dic if key in by_name] for dic in reactions_dic]
+    if len(reactions) != len(reactions_dic) or any(len(keys) != 1 for keys in formed) \
+            or sorted(by_name[keys[0]].symbol() for keys in formed) != sorted(s.symbol() for s in substances):
+        raise ValueError(f'need one reaction for each substance; the reactions form {formed}, '
+                         f'the substances are {[s.symbol() for s in substances]}')
+    string_ = 'PHASES\n'
     R_= 8.3144621
     for i, r in enumerate(reactions):
         props = engine.thermoPropertiesReaction(298.15, 0, r)
@@ -187,18 +186,10 @@ def to_phreeqc(filename, engine, substances, reactions, reactions_dic, datasourc
         Sr = props.reaction_entropy.val
         Cpr = props.reaction_heat_capacity_cp.val
         Hr = Gr+298.15*Sr
-        A0 = (Sr-Cpr*(1+np.log(298.15)))/(R_*np.log(10))
-        A1 = 0.0
-        A2 = (Cpr*298.15-Hr)/(R_*np.log(10))
-        A3 = Cpr/R_
-        A4 = 0.0
-        A5 = 0.0
-        string_ = string_+reaction_to_phreeqc(substances[i], reactions_dic[i],{'A0':A0, 'A2':A2, 'A3':A3, 'logK':logkr})
-    #open text file
-    text_file = open(filename, "w")
- 
-    #write string to file
-    text_file.write(string_)
- 
-    #close file
-    text_file.close()  
+        # log10 K = A1 + A2 T + A3/T + A4 log10 T + A5/T^2 + A6 T^2 of the formation reaction
+        A = [(Sr-Cpr*(1+np.log(298.15)))/(R_*np.log(10)), 0.0, (Cpr*298.15-Hr)/(R_*np.log(10)), Cpr/R_, 0.0, 0.0]
+        # PHREEQC wants the dissolution reaction: log K and its coefficients change sign
+        string_ = string_+reaction_to_phreeqc(engine, by_name[formed[i][0]], formed[i][0], reactions_dic[i],
+                                              {'A': [-a for a in A], 'logK': -logkr})
+    with open(filename, "w") as text_file:
+        text_file.write(string_)

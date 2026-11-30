@@ -1,0 +1,21 @@
+# For discretize_cashplus.ipynb only: xgems needs ThermoFun older than 1, so it cannot share the environment of the
+# other notebooks.
+#   conda env create -f applications/environment-xgems.yml && conda activate thermofun-jupyter-xgems
+name: thermofun-jupyter-xgems
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - xgems=2.2.2
+  - thermofun<1
+  - chemicalfun
+  - thermohubclient
+  - numpy
+  - scipy
+  - pandas
+  - matplotlib
+  - ipywidgets
+  - requests
+  - jmespath
+  - chaospy
+  - jupyter
