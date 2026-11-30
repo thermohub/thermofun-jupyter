@@ -30,58 +30,119 @@ def create_csv_download_link(filename):
     return HTML(html)
 
 
-def plot_substances_properties_vs_temperature(results_csv_file, substances, pressure=0):
+def plot_substances_properties_vs_temperature(
+    results_csv_file,
+    substances,
+    pressure=0,
+    propname='ThermoProp',
+    ylim=None,          # tuple: (ymin, ymax)
+    xlim=None,          # tuple: (xmin, xmax)
+    linethickness=None,
+    legend_substances=None,   # optional custom legend labels
+    bbox_to_anchor_=(1, 1)
+):
 
-    # plot settings
-    mpl.rcParams['lines.linewidth']=2
-    mpl.rcParams['axes.labelsize']=20
-    mpl.rcParams['axes.linewidth']=2
-    mpl.rcParams['font.size']=18
-    mpl.rcParams['figure.figsize']=[9,9]
+    # --- Plot settings ---
+    mpl.rcParams['lines.linewidth'] = 2.5
+    mpl.rcParams['axes.labelsize'] = 30
+    mpl.rcParams['axes.linewidth'] = 2.5
+    mpl.rcParams['font.size'] = 22
+    mpl.rcParams['figure.figsize'] = [9, 6]
 
-#    fig = plt.figure()
-
+    if linethickness is not None:
+        mpl.rcParams['lines.linewidth'] = linethickness
 
     plt.rc('grid', linestyle="--", color='gray')
     plt.grid(True)
-    markers = [m for m in Line2D.markers]
+
+    markers = [m for m in Line2D.markers if m not in [None, 'None', ' ', '']]
+
+    # --- Load data ---
     data = pd.read_csv(results_csv_file)
+
     if pressure != 0.0:
-    	data = data.loc[data.iloc[:, 2] == pressure]
-    c_cycle = cycle(plt.rcParams['axes.prop_cycle'].by_key()['color'])
-    for s, substance in enumerate(substances):
-        data_select = data.loc[data['Symbol']==substance]
-        c = next(c_cycle)
-        m_cycle = cycle(markers)
-        next(m_cycle) 
-        next(m_cycle)
-        for column in data_select.columns[3:]: # loop over properties
-            plt.plot(data_select.iloc[:, 1], data_select[column], color=c, 
-                     marker=next(m_cycle), label=substance, markersize=12, markeredgecolor="w")
-    handles, labels = plt.gca().get_legend_handles_labels()
-    by_label = OrderedDict(zip(labels, handles))
-    legend1 = plt.legend(by_label.values(), by_label.keys(), loc=9, bbox_to_anchor=(1.15, 1)) #, loc=legend_loc)
-    lines = plt.gca().get_lines()
-    
-    m_cycle = cycle(markers)
-    next(m_cycle) 
-    next(m_cycle)
-    props_indexes= range(len(data.columns[3:]))
-    legend2 = plt.legend([lines[i] for i in props_indexes], data_select.columns[3:], 
-                         loc='center left', bbox_to_anchor=(1, 0.5))  # Second legend outside on the right
-    handles, labels = plt.gca().get_legend_handles_labels()
-    for handle, text in zip(handles, legend2.get_texts()):
-        text.set_color('black')
-    #for handle, text in zip(legend2.legendHandles, legend2.get_texts()):
-    #    text.set_color('black')
-        #handle.set_marker(next(m_cycle))
-        #handle.set_color('black')
-        
-    plt.gca().add_artist(legend1)
-    plt.xlabel("Temperature ($^\circ$C)")
-    plt.ylabel("ThermoProp")
+        data = data.loc[data.iloc[:, 2] == pressure]
+
+    properties = data.columns[3:]
+
+    # --- Cycles ---
+    color_cycle = cycle(plt.rcParams['axes.prop_cycle'].by_key()['color'])
+
+    # --- Storage for the legends: colour = substance, marker = property ---
+    substance_handles = []
+    substance_labels = []
+    property_markers = []
+
+    # --- Plotting ---
+    for substance in substances:
+
+        data_select = data.loc[data['Symbol'] == substance]
+        color = next(color_cycle)
+
+        marker_cycle = cycle(markers)
+        next(marker_cycle)
+        next(marker_cycle)
+
+        first_line = True
+        property_markers = []
+
+        for column in properties:
+
+            marker = next(marker_cycle)
+
+            plt.plot(
+                data_select.iloc[:, 1],
+                data_select[column],
+                color=color,
+                marker=marker,
+                markersize=10,
+                markeredgecolor="w"
+            )
+
+            if first_line:
+                substance_handles.append(Line2D([0], [0], color=color, lw=2))
+                substance_labels.append(substance)
+                first_line = False
+
+            property_markers.append(marker)
+
+    ax = plt.gca()
+
+    # --- Override legend labels if user provides custom list ---
+    if legend_substances is not None:
+        if len(legend_substances) != len(substance_labels):
+            raise ValueError("legend_substances must have same length as substances")
+        substance_labels = legend_substances
+
+    # --- Legends: substances; and properties, unless the axis is named after one (propname) ---
+    first_legend = ax.legend(
+        substance_handles,
+        substance_labels,
+        loc='upper left',
+        bbox_to_anchor=bbox_to_anchor_
+    )
+    if propname == "ThermoProp":
+        ax.add_artist(first_legend)
+        ax.legend(
+            [Line2D([], [], color='black', marker=m, linestyle='none', markersize=10) for m in property_markers],
+            list(properties),
+            loc='lower left',
+            bbox_to_anchor=(1, 0)
+        )
+
+    # --- Apply limits ---
+    if ylim is not None:
+        ax.set_ylim(ylim)
+    if xlim is not None:
+        ax.set_xlim(xlim)
+
+    # --- Labels ---
+    plt.xlabel(r"Temperature ($^\circ$C)")
+    plt.ylabel(propname)
 
     return plt
+
+
     
 def plot_properties_vs_temperature(results_csv_file, substances, pressure=0):
 

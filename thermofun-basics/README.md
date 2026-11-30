@@ -22,7 +22,7 @@ These notebooks are copies of the [tutorials of ThermoFun](https://github.com/th
 python get-tutorials.py                     # from GitHub, branch master
 python get-tutorials.py --ref <tag>         # the tutorials of another release
 python get-tutorials.py --from <clone>      # from a local clone of ThermoFun
-python get-tutorials.py --execute           # also run them, to keep the outputs
+python get-tutorials.py --execute           # also run them, to check them (do not commit the outputs)
 python get-tutorials.py --binder-ref master  # the branch the binder links open (default: the branch of this checkout)
 ```
 
@@ -30,7 +30,7 @@ The script needs `jupytext`, and `--execute` also needs `nbconvert`. It also cop
 
 ## What you need
 
-ThermoFun 2.0 or later, from conda-forge; the notebooks do not run with an earlier release. They also use `pandas` and `matplotlib`, and the last one `scipy`. `environment.yml` of this repository installs all of them, and mybinder builds from it. The copies here were run with ThermoFun 2.0.0.
+ThermoFun 2.0 or later, from conda-forge; the notebooks do not run with an earlier release. They also use `pandas` and `matplotlib`, and the last one `scipy`. `environment.yml` of this repository installs all of them, and mybinder builds from it. The notebooks are kept without their results: run them to see the results.
 
 The version of the library and the version of the data format are two different numbers. The library is 2.0.0. The new data format is also version 2, and it is the format of `minimal.yaml`. The old format still loads.
 
