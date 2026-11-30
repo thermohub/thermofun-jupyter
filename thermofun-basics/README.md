@@ -37,7 +37,7 @@ The notebooks write their files to `output/`, which git ignores.
 
 ## Results that changed in the other notebooks
 
-The other notebooks of this repository were run again with ThermoFun 2. First: volumes are now in m3/mol (before J/bar), and `P = 0` and the G of a gas have a new meaning, as [Migrate from the old API](https://thermohub.github.io/thermofun/how-to/migrate-from-the-old-api.html) says. Besides this, two kinds of numbers differ from the release before; both were errors in the old results.
+The other notebooks of this repository were run again with ThermoFun 2, except `applications/discretize_cashplus.ipynb` (it needs `xgems`, and with it an earlier ThermoFun) and the `clean` workshop notebooks, which have blanks to fill in. First: volumes are now in m3/mol (before J/bar), and `P = 0` and the G of a gas have a new meaning, as [Migrate from the old API](https://thermohub.github.io/thermofun/how-to/migrate-from-the-old-api.html) says. Besides this, two kinds of numbers differ from the release before; both were errors in the old results.
 
 | Where | Before | Now | Why |
 |---|---|---|---|
