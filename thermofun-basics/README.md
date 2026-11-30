@@ -2,17 +2,17 @@
 
 Short notebooks on ThermoFun 2, one topic in each. They run in this order, and each also runs alone.
 
-Each link opens the notebook on [mybinder](https://mybinder.org).
+Each link opens the notebook. To run them in your browser with nothing to install, start [mybinder](https://mybinder.org/v2/gh/thermohub/thermofun-jupyter/master?labpath=how-to-use-thermofun-examples.ipynb) once, then follow the links there.
 
 | Notebook | What you learn |
 |---|---|
-| [1. Your first calculation](https://mybinder.org/v2/gh/thermohub/thermofun-jupyter/master?labpath=thermofun-basics%2F01-first-calculation.ipynb) | Calculate a substance, a reaction and water, read a result, add an uncertainty, see how a result is calculated. |
-| [2. Load data](https://mybinder.org/v2/gh/thermohub/thermofun-jupyter/master?labpath=thermofun-basics%2F02-load-data.ipynb) | Load a database in the old or the new format, look at its records, choose records by a rule, write your own data, check it, add data, change a value. |
-| [3. Change the models](https://mybinder.org/v2/gh/thermohub/thermofun-jupyter/master?labpath=thermofun-basics%2F03-change-models.ipynb) | Which models there are, how the methods of a record combine, change the model or a parameter of a record, implementations, options, conventions, use a model alone. |
-| [4. Where the files are](https://mybinder.org/v2/gh/thermohub/thermofun-jupyter/master?labpath=thermofun-basics%2F04-where-the-files-are.ipynb) | Databases, the constants of the models, physical constants, your own folders, and which data a calculation used. |
-| [5. Batch calculations](https://mybinder.org/v2/gh/thermohub/thermofun-jupyter/master?labpath=thermofun-basics%2F05-batch-calculations.ipynb) | A batch setup block by block from the template `blank`: conditions, results, engine, output; the numbers, how a result was made, and the comparison of two models and two databases. |
-| [6. Batch templates](https://mybinder.org/v2/gh/thermohub/thermofun-jupyter/master?labpath=thermofun-basics%2F06-batch-templates.ipynb) | Use, change and combine the batch templates, compare models and databases, start a setup from templates, make your own. |
-| [7. Fit parameters](https://mybinder.org/v2/gh/thermohub/thermofun-jupyter/master?labpath=thermofun-basics%2F07-fit-parameters.ipynb) | Fit a parameter of a mineral to measured heat capacities, with exact derivatives. |
+| [1. Your first calculation](01-first-calculation.ipynb) | Calculate a substance, a reaction and water, read a result, add an uncertainty, see how a result is calculated. |
+| [2. Load data](02-load-data.ipynb) | Load a database in the old or the new format, look at its records, choose records by a rule, write your own data, check it, add data, change a value. |
+| [3. Change the models](03-change-models.ipynb) | Which models there are, how the methods of a record combine, change the model or a parameter of a record, implementations, options, conventions, use a model alone. |
+| [4. Where the files are](04-where-the-files-are.ipynb) | Databases, the constants of the models, physical constants, your own folders, and which data a calculation used. |
+| [5. Batch calculations](05-batch-calculations.ipynb) | A batch setup block by block from the template `blank`: conditions, results, engine, output; the numbers, how a result was made, and the comparison of two models and two databases. |
+| [6. Batch templates](06-batch-templates.ipynb) | Use, change and combine the batch templates, compare models and databases, start a setup from templates, make your own. |
+| [7. Fit parameters](07-fit-parameters.ipynb) | Fit a parameter of a mineral to measured heat capacities, with exact derivatives. |
 
 ## Where they come from
 
@@ -23,7 +23,6 @@ python get-tutorials.py                     # from GitHub, branch master
 python get-tutorials.py --ref <tag>         # the tutorials of another release
 python get-tutorials.py --from <clone>      # from a local clone of ThermoFun
 python get-tutorials.py --execute           # also run them, to check them (do not commit the outputs)
-python get-tutorials.py --binder-ref master  # the branch the binder links open (default: the branch of this checkout)
 ```
 
 The script needs `jupytext`, and `--execute` also needs `nbconvert`. It also copies the data that the notebooks read: `aq17-thermofun.json`, `minimal.yaml` and `mineral-methods.yaml`.
